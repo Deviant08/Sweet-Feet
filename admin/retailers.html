@@ -118,8 +118,20 @@ async function loadRetailers() {
         /* optional */
       }
     }
+    const statusFilter = new URLSearchParams(window.location.search).get("status");
+    if (statusFilter) {
+      list = list.filter((r) => r.status === statusFilter);
+      const title = document.querySelector(".page_header h1");
+      const sub = document.querySelector(".page_header p");
+      const label = statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1);
+      if (title) title.textContent = `${label} retailers`;
+      if (sub) sub.textContent = `Showing ${label.toLowerCase()} sellers only.`;
+    }
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--clr-muted)">No retailers yet.</td></tr>`;
+      const empty = statusFilter
+        ? `No ${statusFilter} retailers.`
+        : "No retailers yet.";
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--clr-muted)">${empty}</td></tr>`;
       return;
     }
     tbody.innerHTML = list

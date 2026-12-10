@@ -324,6 +324,12 @@ img { max-width: 100%; }
   box-shadow: var(--shadow);
   transition: box-shadow 0.25s, transform 0.25s;
 }
+a.stat_card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
 .stat_card:hover {
   box-shadow: var(--shadow-hover);
   transform: translateY(-2px);
