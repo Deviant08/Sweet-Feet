@@ -286,7 +286,7 @@ h3 {
 @media (max-width: 800px) {
   .auth_page {
     min-height: 100dvh;
-    background-image: linear-gradient(rgba(22, 12, 2, 0.55), rgba(22, 12, 2, 0.78)),
+    background-image: linear-gradient(#160c0296, #160c0296),
       url(https://i.pinimg.com/1200x/6a/e9/d1/6ae9d1e500ca9cbd7cf369a2fe0ceb20.jpg);
     background-size: cover;
     background-position: center;
@@ -302,16 +302,18 @@ h3 {
   .auth_page .height100 { height: auto; min-height: 100dvh; }
   .auth_page .width50 { width: 100%; }
   .auth_page .img_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
     min-height: 0;
     height: auto;
     background: none;
     border-radius: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    text-align: center;
   }
+  .auth_page .img_container > div { width: 100%; }
   .auth_page .form_container {
     width: 100%;
     background: none;
@@ -321,9 +323,11 @@ h3 {
   .auth_page .logo {
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 0.7rem;
-    padding: 0;
+    width: fit-content;
     margin: 0 auto 0.4rem;
+    padding: 0;
   }
   .auth_page .logo_img {
     width: 9.2rem;
@@ -336,23 +340,29 @@ h3 {
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
+    line-height: 1.2;
   }
   .auth_page .message {
-    padding: 0.2rem 1rem 1.6rem;
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.8rem 0.4rem 1.6rem;
+    color: #f7dfb8;
     text-align: center;
-    max-width: 32rem;
   }
   .auth_page .message h1 {
-    font-size: 1.85rem;
-    margin: 0.2rem 0 0.45rem;
+    font-size: 2rem;
+    margin: 0 0 0.5rem;
     line-height: 1.2;
     font-weight: 700;
+    color: #f7dfb8;
     text-align: center;
   }
   .auth_page .message p {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     line-height: 1.45;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
+    color: #f7dfb8;
+    text-align: center;
   }
   .auth_page .message br { display: none; }
   .auth_page .form {
@@ -362,10 +372,12 @@ h3 {
     padding: 1.8rem 1.5rem 1.5rem;
     border-radius: 2.2rem;
     background: rgba(255, 251, 248, 0.96);
-    box-shadow: 0 16px 36px rgba(22, 12, 2, 0.32);
+    text-align: center;
   }
   .auth_page .bolden,
+  .auth_page .form h3,
   .auth_page .form > .mb_10 { display: none; }
+  .auth_page form br { display: none; }
   .auth_page .inp,
   .auth_page .border {
     font-size: 1.25rem;
@@ -382,11 +394,13 @@ h3 {
     border-radius: 999px;
     background: #160c02;
     color: #f7dfb8;
+    border: none;
   }
   .auth_page .link_forgot { text-align: center; }
   .auth_page .login_link {
     flex-wrap: wrap;
     justify-content: center;
+    text-align: center;
   }
   .auth_page .login_link p,
   .auth_page .link,
