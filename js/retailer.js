@@ -120,6 +120,16 @@ export function initRetailer() {
           },
         });
         setSession(data.token, data.data, "retailer");
+        const st = data.data?.status;
+        if (st === "suspended" || st === "declined") {
+          const why = data.data?.statusReason
+            ? `Reason: ${data.data.statusReason}`
+            : "No reason was given.";
+          await sfAlert({
+            title: st === "suspended" ? "Account suspended" : "Application declined",
+            message: `Your retailer account is ${st}. ${why}`,
+          });
+        }
         window.location.href = "/retailer/dashboard.html";
       } catch (err) {
         if (errorEl) {
@@ -138,10 +148,14 @@ export function initRetailer() {
     if (!requireRetailer()) return;
     dashboardHeading.textContent = `Welcome back, ${localStorage.getItem("sf_retailer_name")}`;
 
-    function renderStatusBanner(statusRaw) {
+    function renderStatusBanner(statusRaw, reasonRaw) {
       const banner = document.getElementById("statusBanner");
       if (!banner) return;
       const status = String(statusRaw || "").toLowerCase();
+      const reason = String(reasonRaw || "").trim();
+      const reasonLine = reason
+        ? `<br><span>Reason: ${escapeHtml(reason)}</span>`
+        : "";
       const supportLink =
         ' <a href="/retailer/support.html" style="font-weight:700;color:#160c02">Message admin →</a>';
       const base =
@@ -155,13 +169,14 @@ export function initRetailer() {
         banner.style.cssText = base + "background:#fdecea;border:1px solid #e8a0a0;";
         banner.innerHTML =
           "<strong>Application declined.</strong> An admin declined your retailer application." +
+          reasonLine +
           supportLink;
         return;
       }
       if (status === "suspended") {
         banner.style.cssText = base + "background:#fdecea;border:1px solid #e8a0a0;";
         banner.innerHTML =
-          "<strong>Account suspended.</strong> Your store is suspended." + supportLink;
+          "<strong>Account suspended.</strong> Your store is suspended." + reasonLine + supportLink;
         return;
       }
       banner.style.display = "none";
@@ -178,7 +193,7 @@ export function initRetailer() {
         ]);
         if (meRes?.data) {
           setSession(getToken(), meRes.data, "retailer");
-          renderStatusBanner(meRes.data.status);
+          renderStatusBanner(meRes.data.status, meRes.data.statusReason);
           const name = meRes.data.businessName || localStorage.getItem("sf_retailer_name");
           if (name) dashboardHeading.textContent = `Welcome back, ${name}`;
         } else {

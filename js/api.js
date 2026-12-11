@@ -241,8 +241,10 @@ const SF_DIALOG_CSS = `
 .sf_dialog_card{position:relative;background:#fdfaf6;border:1px solid #e8ddd4;border-radius:16px;padding:28px 24px 20px;width:min(400px,100%);box-shadow:0 20px 50px rgba(22,12,2,.28);text-align:center;font-family:"Kumbh Sans",system-ui,sans-serif;color:#160c02}
 .sf_dialog_logo{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid #d5b074;margin:0 auto 14px;display:block;background:#160c02}
 .sf_dialog_card h3{font-family:"Work Sans",system-ui,sans-serif;font-size:20px;font-weight:800;margin:0 0 8px;color:#160c02;letter-spacing:-.02em}
-.sf_dialog_card p{font-size:14px;line-height:1.5;color:#6d5f49;margin:0 0 22px;font-weight:500}
+.sf_dialog_card p{font-size:14px;line-height:1.5;color:#6d5f49;margin:0 0 14px;font-weight:500}
 .sf_dialog_card p[hidden]{display:none}
+.sf_dialog_reason{width:100%;box-sizing:border-box;margin:0 0 18px;padding:10px 12px;border-radius:10px;border:1px solid #e8ddd4;font:inherit;font-size:14px;color:#160c02;background:#fff;resize:vertical;text-align:left;min-height:72px}
+.sf_dialog_reason[hidden]{display:none}
 .sf_dialog_actions{display:flex;gap:10px}
 .sf_dialog_actions button{flex:1;padding:12px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit;transition:background .15s,color .15s,filter .15s}
 .sf_dialog_cancel{background:transparent;border:1.5px solid #160c02;color:#160c02}
@@ -276,6 +278,7 @@ function ensureSfDialog() {
       <img class="sf_dialog_logo" src="/assets/Sweet-feet-logo.png" alt="" />
       <h3 id="sfDialogTitle"></h3>
       <p id="sfDialogMsg"></p>
+      <textarea id="sfDialogReason" class="sf_dialog_reason" hidden rows="3" maxlength="500" placeholder="Optional reason (the retailer will see this)"></textarea>
       <div class="sf_dialog_actions">
         <button type="button" class="sf_dialog_cancel" id="sfDialogCancel">Cancel</button>
         <button type="button" class="sf_dialog_ok" id="sfDialogOk">OK</button>
@@ -287,7 +290,7 @@ function ensureSfDialog() {
 
 let sfDialogCloser = null;
 
-function openSfDialog({ title, message, confirmText, cancelText, danger }) {
+function openSfDialog({ title, message, confirmText, cancelText, danger, reason }) {
   return new Promise((resolve) => {
     const el = ensureSfDialog();
     if (!el) {
@@ -300,23 +303,37 @@ function openSfDialog({ title, message, confirmText, cancelText, danger }) {
     const msgEl = el.querySelector("#sfDialogMsg");
     const okBtn = el.querySelector("#sfDialogOk");
     const cancelBtn = el.querySelector("#sfDialogCancel");
+    let reasonEl = el.querySelector("#sfDialogReason");
+    if (!reasonEl) {
+      reasonEl = document.createElement("textarea");
+      reasonEl.id = "sfDialogReason";
+      reasonEl.className = "sf_dialog_reason";
+      reasonEl.rows = 3;
+      reasonEl.maxLength = 500;
+      msgEl.insertAdjacentElement("afterend", reasonEl);
+    }
     titleEl.textContent = title || "Sweet Feet";
     msgEl.textContent = message || "";
     msgEl.hidden = !message;
+    reasonEl.hidden = !reason;
+    reasonEl.value = "";
+    reasonEl.placeholder = "Optional reason (the retailer will see this)";
     okBtn.textContent = confirmText || "OK";
     okBtn.classList.toggle("danger", !!danger);
     const hasCancel = !!(cancelText != null && cancelText !== "");
     cancelBtn.hidden = !hasCancel;
     if (hasCancel) cancelBtn.textContent = cancelText;
     el.hidden = false;
-    (hasCancel ? cancelBtn : okBtn).focus();
+    if (reason) reasonEl.focus();
+    else (hasCancel ? cancelBtn : okBtn).focus();
 
-    const close = (value) => {
+    const close = (ok) => {
       el.hidden = true;
       el.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
       if (sfDialogCloser === close) sfDialogCloser = null;
-      resolve(value);
+      const text = reasonEl.value.trim();
+      resolve(reason ? { ok: !!ok, reason: ok ? text : "" } : ok);
     };
     sfDialogCloser = close;
     const onClick = (e) => {
@@ -352,6 +369,7 @@ export function sfConfirm(message, opts = {}) {
     confirmText: isObj ? message.confirmText || "OK" : opts.confirmText || "OK",
     cancelText: isObj ? message.cancelText ?? "Cancel" : opts.cancelText ?? "Cancel",
     danger: isObj ? !!message.danger : !!opts.danger,
+    reason: isObj ? !!message.reason : !!opts.reason,
   });
 }
 

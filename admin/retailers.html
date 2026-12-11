@@ -152,17 +152,21 @@ async function loadRetailers() {
       btn.addEventListener("click", async () => {
         const action = btn.dataset.status;
         const label = action === "declined" ? "decline" : action;
-        if (!(await sfConfirm({
+        const needsReason = action === "suspended" || action === "declined";
+        const result = await sfConfirm({
           title: `${label.charAt(0).toUpperCase() + label.slice(1)} this retailer?`,
           message: `This will ${label} ${btn.closest("tr")?.querySelector("td")?.textContent || "this seller"} on Sweet Feet.`,
           confirmText: label.charAt(0).toUpperCase() + label.slice(1),
           cancelText: "Cancel",
-          danger: action === "declined",
-        }))) return;
+          danger: action === "declined" || action === "suspended",
+          reason: needsReason,
+        });
+        const ok = needsReason ? result?.ok : result;
+        if (!ok) return;
         try {
           await api(`/retailers/${btn.dataset.id}/status`, {
             method: "PATCH",
-            body: { status: action },
+            body: { status: action, reason: needsReason ? result.reason : "" },
           });
           loadRetailers();
         } catch (e) {

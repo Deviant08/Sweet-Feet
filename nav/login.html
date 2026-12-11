@@ -82,7 +82,7 @@
     </div>
 
     <script type="module">
-      import { api, setSession } from "/js/api.js";
+      import { api, setSession, sfAlert } from "/js/api.js";
 
       let role = "customer";
 
@@ -125,6 +125,16 @@
               body: { email, password },
             });
             setSession(data.token, data.data, "retailer");
+            const st = data.data?.status;
+            if (st === "suspended" || st === "declined") {
+              const why = data.data?.statusReason
+                ? `Reason: ${data.data.statusReason}`
+                : "No reason was given.";
+              await sfAlert({
+                title: st === "suspended" ? "Account suspended" : "Application declined",
+                message: `Your retailer account is ${st}. ${why}`,
+              });
+            }
             window.location.href = next || "/retailer/dashboard.html";
             return;
           }
